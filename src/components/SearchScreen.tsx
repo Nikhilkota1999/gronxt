@@ -1,4 +1,5 @@
 import { Search, TrendingUp, Users, Building2, Award, Lightbulb, Play, Activity, Stethoscope, Dna } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 const categories = [
@@ -80,6 +81,7 @@ const reels = [
 
 
 export function SearchScreen() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<number | null>(null);
 
@@ -107,7 +109,7 @@ export function SearchScreen() {
 
           {/* Categories */}
           {searchQuery === '' && (
-            <div className="mb-6 md:mb-8">
+            <div className="mb-6 md:mb-8 hidden md:block">
               <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-3 md:mb-4">Explore by Category</h3>
               <div className="flex gap-2 md:gap-3 overflow-x-auto scrollbar-hide">
                 {categories.map((category) => {
@@ -139,7 +141,11 @@ export function SearchScreen() {
                 {reels
                   .filter((reel) => !activeCategory || categories.find(c => c.id === activeCategory)?.name === reel.category)
                   .map((reel) => (
-                    <div key={reel.id} className="relative group cursor-pointer">
+                    <div
+                      key={reel.id}
+                      onClick={() => navigate(`/reels/${reel.id}`)}
+                      className="relative group cursor-pointer"
+                    >
                       <div className="relative rounded-xl md:rounded-2xl overflow-hidden bg-black aspect-[9/16]">
                         <img
                           src={reel.thumbnail}

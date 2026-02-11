@@ -1,23 +1,30 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Search, MapPin, Briefcase, DollarSign, Bookmark,
   Send, Video, ChevronRight, Bell, Filter, Star,
   CheckCircle2, Clock, X, Upload, Sparkles, Building2,
-  MoreHorizontal, ChevronLeft
+  MoreHorizontal, ChevronLeft, ClipboardList, ChevronDown
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button"; // Assuming Button exists, if not I'll use standard button
 
-// Mock Data
+// Mock Data - Indian Context
 const JOBS = [
   {
     id: 1,
     title: "Senior Product Designer",
-    company: "Linear",
+    company: "Swiggy",
     logo: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=128&h=128&fit=crop&q=80",
-    location: "San Francisco, CA (Remote)",
-    salary: "$140k - $180k",
+    location: "Bengaluru",
+    salary: "15+ LPA",
     type: "Full-time",
-    experience: "5+ years",
+    experience: "3-6 Experience",
     match: 98,
     posted: "2h ago",
     skills: ["Figma", "React", "Design Systems"],
@@ -27,27 +34,27 @@ const JOBS = [
   {
     id: 2,
     title: "Frontend Engineer",
-    company: "Vercel",
+    company: "Zomato",
     logo: "https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=128&h=128&fit=crop&q=80",
-    location: "Remote",
-    salary: "$160k - $210k",
+    location: "Gurgaon",
+    salary: "10-15 LPA",
     type: "Full-time",
-    experience: "3+ years",
+    experience: "1-3 Experience",
     match: 95,
     posted: "4h ago",
     skills: ["Next.js", "TypeScript", "Tailwind"],
-    description: "Join the team building the next generation of web development tools...",
+    description: "Join the team building the next generation of food delivery tools...",
     status: "active"
   },
   {
     id: 3,
     title: "AI Research Scientist",
-    company: "OpenAI",
+    company: "Ola Krutrim",
     logo: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=128&h=128&fit=crop&q=80",
-    location: "San Francisco, CA",
-    salary: "$200k - $350k",
+    location: "Bengaluru",
+    salary: "15+ LPA",
     type: "Full-time",
-    experience: "PhD",
+    experience: "9+ Experience",
     match: 88,
     posted: "1d ago",
     skills: ["Python", "PyTorch", "Machine Learning"],
@@ -57,31 +64,61 @@ const JOBS = [
   {
     id: 4,
     title: "Marketing Manager",
-    company: "Airbnb",
+    company: "Nykaa",
     logo: "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=128&h=128&fit=crop&q=80",
-    location: "New York, NY",
-    salary: "$120k - $160k",
+    location: "Mumbai",
+    salary: "6-10 LPA",
     type: "Full-time",
-    experience: "4+ years",
+    experience: "3-6 Experience",
     match: 75,
     posted: "2d ago",
     skills: ["Growth", "Content", "Analytics"],
-    description: "Drive growth and brand awareness for Airbnb experiences...",
+    description: "Drive growth and brand awareness for Nykaa...",
     status: "active"
   },
   {
     id: 5,
-    title: "Senior Backend Engineer",
-    company: "Stripe",
+    title: "Backend Engineer",
+    company: "Razorpay",
     logo: "https://images.unsplash.com/photo-1611162618071-b39a2ec055fb?w=128&h=128&fit=crop&q=80",
-    location: "Seattle, WA",
-    salary: "$180k - $240k",
+    location: "Bengaluru",
+    salary: "15+ LPA",
     type: "Full-time",
-    experience: "6+ years",
+    experience: "3-6 Experience",
     match: 92,
     posted: "3d ago",
     skills: ["Java", "Go", "Distributed Systems"],
     description: "Build the financial infrastructure of the internet...",
+    status: "active"
+  },
+  {
+    id: 6,
+    title: "Data Analyst",
+    company: "Flipkart",
+    logo: "https://images.unsplash.com/photo-1611162618071-b39a2ec055fb?w=128&h=128&fit=crop&q=80",
+    location: "Bengaluru",
+    salary: "6-10 LPA",
+    type: "Full-time",
+    experience: "1-3 Experience",
+    match: 85,
+    posted: "1d ago",
+    skills: ["SQL", "Python", "Tableau"],
+    description: "Analyze data to drive business decisions...",
+    status: "active"
+  },
+  {
+    id: 7,
+    title: "HR Executive",
+    company: "TCS",
+    logo: "https://images.unsplash.com/photo-1611162618071-b39a2ec055fb?w=128&h=128&fit=crop&q=80",
+    location: "Hyderabad",
+    salary: "2-4 LPA",
+    type: "Full-time",
+    experience: "Fresher",
+    match: 80,
+    posted: "5h ago",
+    skills: ["Communication", "Management"],
+    description: "Manage recruitment and employee relations...",
     status: "active"
   }
 ];
@@ -115,26 +152,33 @@ const APPLICATIONS = [
 
 export function JobsScreen() {
   const [activeTab, setActiveTab] = useState<'browse' | 'applications'>('browse');
-  const [selectedJob, setSelectedJob] = useState(JOBS[0]);
+  const [selectedJob, setSelectedJob] = useState<typeof JOBS[0] | null>(JOBS[0]);
   const [showReelModal, setShowReelModal] = useState(false);
   const [applicationFilter, setApplicationFilter] = useState('All');
-
-  // Filter Bar State
-  const filters = ["Location", "Experience", "Salary", "Skills", "Job Type"];
 
   return (
     <div className="h-full flex flex-col bg-gray-50 overflow-hidden">
       {/* 1. Main Job Dashboard Header (Sticky) */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-4 flex-1">
-          <div className="relative w-full max-w-xl">
+        <div className="flex items-center gap-2 md:gap-4 flex-1">
+          <div className="relative flex-1 max-w-xl">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search jobs, skills, companies..."
+              placeholder="Search jobs..."
               className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
             />
           </div>
+
+          {/* Mobile Only: My Applications Button */}
+          <button
+            onClick={() => setActiveTab(activeTab === 'applications' ? 'browse' : 'applications')}
+            className={`md:hidden p-2 rounded-xl transition-colors shrink-0 ${activeTab === 'applications'
+              ? 'bg-blue-50 text-blue-600 ring-1 ring-blue-100'
+              : 'bg-gray-100 text-gray-600'}`}
+          >
+            <ClipboardList className="w-5 h-5" />
+          </button>
         </div>
 
         <div className="flex items-center gap-2 md:gap-4 ml-4">
@@ -164,7 +208,6 @@ export function JobsScreen() {
             selectedJob={selectedJob}
             setSelectedJob={setSelectedJob}
             setShowReelModal={setShowReelModal}
-            filters={filters}
           />
         ) : (
           <ApplicationsView
@@ -176,7 +219,7 @@ export function JobsScreen() {
 
       {/* Reel Apply Modal */}
       <AnimatePresence>
-        {showReelModal && (
+        {showReelModal && selectedJob && (
           <ReelApplyModal onClose={() => setShowReelModal(false)} job={selectedJob} />
         )}
       </AnimatePresence>
@@ -184,7 +227,75 @@ export function JobsScreen() {
   );
 }
 
-function BrowseJobsView({ selectedJob, setSelectedJob, setShowReelModal, filters }: any) {
+function BrowseJobsView({ selectedJob, setSelectedJob, setShowReelModal }: any) {
+  // Filter States
+  const [filters, setFilters] = useState({
+    location: '',
+    experience: '',
+    salary: '',
+    jobType: ''
+  });
+
+  const filterOptions = {
+    location: ["Hyderabad", "Bengaluru", "Chennai", "Mumbai", "Pune", "Noida", "Gurgaon", "Delhi", "Kolkata", "Ahmedabad", "Kochi", "Indore"],
+    experience: ["Fresher", "0–1 Experience", "1–3 Experience", "3–6 Experience", "6–9 Experience", "9+ Experience"],
+    salary: ["0–2 LPA", "2–4 LPA", "4–6 LPA", "6–10 LPA", "10–15 LPA", "15+ LPA"],
+    jobType: ["Full-time", "Part-time", "Internship", "Contract", "Freelance"]
+  };
+
+  const clearAllFilters = () => {
+    setFilters({
+      location: '',
+      experience: '',
+      salary: '',
+      jobType: ''
+    });
+  };
+
+  const filteredJobs = useMemo(() => {
+    return JOBS.filter(job => {
+      // Location Filter (Exact Match)
+      if (filters.location && job.location !== filters.location) return false;
+
+      // Experience Filter (Exact Match for now, or could be smarter)
+      if (filters.experience && job.experience !== filters.experience) return false;
+
+      // Salary Filter (Exact Match for now)
+      if (filters.salary && job.salary !== filters.salary) return false;
+
+      // Job Type Filter (Exact Match)
+      if (filters.jobType && job.type !== filters.jobType) return false;
+
+      return true;
+    });
+  }, [filters]);
+
+  const FilterDropdown = ({ label, options, value, onSelect }: any) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className={`flex items-center gap-2 px-3 py-1.5 border rounded-full text-xs font-medium whitespace-nowrap transition-colors ${value
+          ? 'bg-blue-50 text-blue-600 border-blue-200 ring-1 ring-blue-100'
+          : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+          }`}>
+          {value || label}
+          <ChevronDown className={`w-3 h-3 ${value ? 'text-blue-500' : 'text-gray-400'}`} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-48 max-h-64 overflow-y-auto">
+        {options.map((option: string) => (
+          <DropdownMenuItem
+            key={option}
+            onClick={() => onSelect(option === value ? '' : option)}
+            className={`cursor-pointer text-sm ${value === option ? 'bg-blue-50 text-blue-600 focus:bg-blue-50 focus:text-blue-600' : ''}`}
+          >
+            {option}
+            {value === option && <CheckCircle2 className="w-3 h-3 ml-auto text-blue-600" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <div className="h-full flex flex-col md:flex-row">
       {/* LEFT: Job List & Feed */}
@@ -192,120 +303,162 @@ function BrowseJobsView({ selectedJob, setSelectedJob, setShowReelModal, filters
 
         {/* 2. Filter Bar */}
         <div className="px-4 md:px-6 py-4 flex gap-2 overflow-x-auto no-scrollbar items-center bg-white border-b border-gray-200">
-          <button className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold whitespace-nowrap border border-blue-100">
+          <button className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-xs font-semibold whitespace-nowrap border border-blue-100 shrink-0">
             <Sparkles className="w-3 h-3" />
             Smart AI Filter
           </button>
-          <div className="w-px h-6 bg-gray-200 mx-2"></div>
-          {filters.map((f: string) => (
-            <button key={f} className="px-3 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-full text-xs font-medium hover:border-gray-300 hover:bg-gray-50 whitespace-nowrap transition-colors">
-              {f}
+          <div className="w-px h-6 bg-gray-200 mx-2 shrink-0"></div>
+
+          <FilterDropdown
+            label="Location"
+            options={filterOptions.location}
+            value={filters.location}
+            onSelect={(val: string) => setFilters(prev => ({ ...prev, location: val }))}
+          />
+          <FilterDropdown
+            label="Experience"
+            options={filterOptions.experience}
+            value={filters.experience}
+            onSelect={(val: string) => setFilters(prev => ({ ...prev, experience: val }))}
+          />
+          <FilterDropdown
+            label="Salary"
+            options={filterOptions.salary}
+            value={filters.salary}
+            onSelect={(val: string) => setFilters(prev => ({ ...prev, salary: val }))}
+          />
+          <FilterDropdown
+            label="Job Type"
+            options={filterOptions.jobType}
+            value={filters.jobType}
+            onSelect={(val: string) => setFilters(prev => ({ ...prev, jobType: val }))}
+          />
+
+          {(filters.location || filters.experience || filters.salary || filters.jobType) && (
+            <button
+              onClick={clearAllFilters}
+              className="ml-auto text-xs text-red-500 hover:text-red-700 font-medium whitespace-nowrap px-2 flex items-center gap-1"
+            >
+              <X className="w-3 h-3" /> Clear All
             </button>
-          ))}
-          <button className="ml-auto text-xs text-gray-500 hover:text-gray-900 font-medium whitespace-nowrap px-2">
-            Clear All
-          </button>
+          )}
         </div>
 
         {/* 3. AI Recommended Section (Hero) */}
-        <div className="px-4 md:px-6 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-bold text-gray-900">Jobs Picked For You</h2>
+        {!filters.location && !filters.experience && !filters.salary && !filters.jobType && (
+          <div className="px-4 md:px-6 py-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-purple-600" />
+                <h2 className="text-lg font-bold text-gray-900">Jobs Picked For You</h2>
+              </div>
+              <span className="text-xs text-purple-600 font-medium bg-purple-50 px-2 py-1 rounded-md">Based on your profile</span>
             </div>
-            <span className="text-xs text-purple-600 font-medium bg-purple-50 px-2 py-1 rounded-md">Based on your profile</span>
-          </div>
 
-          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
-            {JOBS.slice(0, 3).map(job => (
-              <div
-                key={job.id}
-                onClick={() => setSelectedJob(job)}
-                className="min-w-[280px] bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all cursor-pointer group"
-              >
-                <div className="flex justify-between items-start mb-3">
-                  <div className="flex items-center gap-3">
-                    <img src={job.logo} alt={job.company} className="w-10 h-10 rounded-lg object-cover" />
-                    <div>
-                      <h3 className="font-semibold text-gray-900 text-sm">{job.company}</h3>
-                      <p className="text-xs text-gray-500">{job.location}</p>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">
+              {JOBS.slice(0, 3).map(job => (
+                <div
+                  key={job.id}
+                  onClick={() => setSelectedJob(job)}
+                  className="min-w-[280px] bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-all cursor-pointer group"
+                >
+                  <div className="flex justify-between items-start mb-3">
+                    <div className="flex items-center gap-3">
+                      <img src={job.logo} alt={job.company} className="w-10 h-10 rounded-lg object-cover" />
+                      <div>
+                        <h3 className="font-semibold text-gray-900 text-sm">{job.company}</h3>
+                        <p className="text-xs text-gray-500">{job.location}</p>
+                      </div>
+                    </div>
+                    <div className="bg-green-50 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full border border-green-100">
+                      {job.match}% Match
                     </div>
                   </div>
-                  <div className="bg-green-50 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full border border-green-100">
-                    {job.match}% Match
+                  <h4 className="font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">{job.title}</h4>
+                  <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
+                    <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-600">{job.salary}</span>
+                    <span>•</span>
+                    <span>{job.experience}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <button className="flex-1 bg-gray-900 text-white text-xs font-medium py-2 rounded-lg hover:bg-gray-800 transition-colors">
+                      Apply Now
+                    </button>
+                    <button className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
+                      <Bookmark className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-                <h4 className="font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors line-clamp-1">{job.title}</h4>
-                <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-                  <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-600">{job.salary}</span>
-                  <span>•</span>
-                  <span>{job.experience}</span>
-                </div>
-                <div className="flex gap-2">
-                  <button className="flex-1 bg-gray-900 text-white text-xs font-medium py-2 rounded-lg hover:bg-gray-800 transition-colors">
-                    Apply Now
-                  </button>
-                  <button className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
-                    <Bookmark className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
 
         {/* 4. Job List Panel */}
         <div className="px-4 md:px-6 pb-20 md:pb-6">
-          <h3 className="text-base font-bold text-gray-900 mb-4 px-1">Recommended Jobs</h3>
+          <h3 className="text-base font-bold text-gray-900 mb-4 px-1">
+            {filteredJobs.length} Jobs Found
+          </h3>
           <div className="space-y-3">
-            {JOBS.map(job => (
-              <div
-                key={job.id}
-                onClick={() => setSelectedJob(job)}
-                className={`bg-white rounded-xl p-4 border transition-all cursor-pointer hover:shadow-sm ${selectedJob?.id === job.id
+            {filteredJobs.length > 0 ? (
+              filteredJobs.map(job => (
+                <div
+                  key={job.id}
+                  onClick={() => setSelectedJob(job)}
+                  className={`bg-white rounded-xl p-4 border transition-all cursor-pointer hover:shadow-sm ${selectedJob?.id === job.id
                     ? 'border-blue-600 shadow-sm ring-1 ring-blue-100'
                     : 'border-gray-200 hover:border-gray-300'
-                  }`}
-              >
-                <div className="flex gap-4">
-                  <img src={job.logo} alt={job.company} className="w-12 h-12 rounded-lg object-cover border border-gray-100" />
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-bold text-gray-900">{job.title}</h4>
-                        <p className="text-sm text-gray-600 mb-2">{job.company} • <span className="text-gray-400">{job.posted}</span></p>
+                    }`}
+                >
+                  <div className="flex gap-4">
+                    <img src={job.logo} alt={job.company} className="w-12 h-12 rounded-lg object-cover border border-gray-100" />
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-bold text-gray-900">{job.title}</h4>
+                          <p className="text-sm text-gray-600 mb-2">{job.company} • <span className="text-gray-400">{job.posted}</span></p>
+                        </div>
+                        {job.match > 85 && (
+                          <span className="bg-green-50 text-green-700 text-xs font-bold px-2 py-1 rounded-full">
+                            {job.match}% Match
+                          </span>
+                        )}
                       </div>
-                      {job.match > 85 && (
-                        <span className="bg-green-50 text-green-700 text-xs font-bold px-2 py-1 rounded-full">
-                          {job.match}% Match
-                        </span>
-                      )}
-                    </div>
 
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
-                        <MapPin className="w-3 h-3" /> {job.location}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
-                        <Briefcase className="w-3 h-3" /> {job.experience}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
-                        <DollarSign className="w-3 h-3" /> {job.salary}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {job.skills.map(skill => (
-                        <span key={skill} className="text-[10px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
-                          {skill}
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
+                          <MapPin className="w-3 h-3" /> {job.location}
                         </span>
-                      ))}
+                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
+                          <Briefcase className="w-3 h-3" /> {job.experience}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
+                          <DollarSign className="w-3 h-3" /> {job.salary}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {job.skills.map(skill => (
+                          <span key={skill} className="text-[10px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="text-center py-12">
+                <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Filter className="w-8 h-8 text-gray-400" />
+                </div>
+                <h3 className="text-gray-900 font-bold mb-1">No jobs found</h3>
+                <p className="text-gray-500 text-sm mb-4">Try adjusting your filters to find what you're looking for.</p>
+                <Button onClick={clearAllFilters} variant="outline">Clear All Filters</Button>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </div>
@@ -437,8 +590,8 @@ function ApplicationsView({ filter, setFilter }: any) {
               key={tab}
               onClick={() => setFilter(tab)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${filter === tab
-                  ? 'bg-gray-900 text-white shadow-md'
-                  : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                ? 'bg-gray-900 text-white shadow-md'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                 }`}
             >
               {tab}
@@ -464,8 +617,8 @@ function ApplicationsView({ filter, setFilter }: any) {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`px-3 py-1 rounded-full text-sm font-semibold ${app.status === 'Interview' ? 'bg-orange-100 text-orange-700' :
-                        app.status === 'Applied' ? 'bg-blue-100 text-blue-700' :
-                          'bg-gray-100 text-gray-700'
+                      app.status === 'Applied' ? 'bg-blue-100 text-blue-700' :
+                        'bg-gray-100 text-gray-700'
                       }`}>
                       {app.status}
                     </span>
@@ -491,8 +644,8 @@ function ApplicationsView({ filter, setFilter }: any) {
                     {app.timeline.map((step, idx) => (
                       <div key={idx} className="flex flex-col items-center gap-2 w-20">
                         <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 z-10 bg-white ${step.completed || step.current
-                            ? 'border-green-500 text-green-500'
-                            : 'border-gray-200 text-gray-300'
+                          ? 'border-green-500 text-green-500'
+                          : 'border-gray-200 text-gray-300'
                           }`}>
                           {step.completed ? <CheckCircle2 className="w-4 h-4" /> : <div className="w-2 h-2 rounded-full bg-current" />}
                         </div>

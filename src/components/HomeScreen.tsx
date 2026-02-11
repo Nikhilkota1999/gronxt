@@ -1,4 +1,6 @@
-import { Heart, Plus, Bookmark, MessageCircle, Share2, MoreHorizontal } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Heart, Plus, Bookmark, MessageCircle, Share2, MoreHorizontal, Bell } from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
 
 const stories = [
   { id: 1, name: 'Sarah', badge: '🎓', type: 'Certification', avatar: 'https://i.pravatar.cc/150?img=1' },
@@ -11,82 +13,29 @@ const stories = [
   { id: 8, name: 'David', badge: '💡', type: 'Startup', avatar: 'https://i.pravatar.cc/150?img=8' },
 ];
 
-const feedPosts = [
-  {
-    id: 1,
-    type: 'achievement',
-    author: 'Sarah Chen',
-    avatar: 'https://i.pravatar.cc/150?img=10',
-    role: 'Full Stack Developer',
-    time: '2h ago',
-    content: 'Excited to share that I just completed my AWS Solutions Architect certification! 🎉 This journey taught me so much about cloud architecture and scalability.',
-    image: 'https://images.unsplash.com/photo-1762330910399-95caa55acf04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxvbmxpbmUlMjBjb3Vyc2UlMjBlZHVjYXRpb258ZW58MXx8fHwxNzY4MDM2MTI5fDA&ixlib=rb-4.1.0&q=80&w=1080',
-    likes: 234,
-    comments: 45,
-  },
-  {
-    id: 2,
-    type: 'post',
-    author: 'Alex Rodriguez',
-    avatar: 'https://i.pravatar.cc/150?img=11',
-    role: 'Product Manager',
-    time: '5h ago',
-    content: 'Just wrapped up an amazing team brainstorming session. Innovation happens when diverse minds collaborate! 💡',
-    image: 'https://images.unsplash.com/photo-1709715357520-5e1047a2b691?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMHRlYW0lMjBtZWV0aW5nfGVufDF8fHx8MTc2ODA3NDI4Nnww&ixlib=rb-4.1.0&q=80&w=1080',
-    likes: 156,
-    comments: 28,
-  },
-  {
-    id: 3,
-    type: 'reel',
-    author: 'Emma Wilson',
-    avatar: 'https://i.pravatar.cc/150?img=12',
-    role: 'UX Designer',
-    time: '1d ago',
-    content: '5 UI trends that are dominating 2026 🎨',
-    image: 'https://images.unsplash.com/photo-1623715537851-8bc15aa8c145?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0ZWNobm9sb2d5JTIwd29ya3NwYWNlfGVufDF8fHx8MTc2ODAxNzk4NHww&ixlib=rb-4.1.0&q=80&w=1080',
-    likes: 892,
-    comments: 67,
-    isVideo: true,
-  },
-  {
-    id: 4,
-    type: 'post',
-    author: 'Michael Brown',
-    avatar: 'https://i.pravatar.cc/150?img=13',
-    role: 'Tech Lead at Microsoft',
-    time: '1d ago',
-    content: 'Sharing some insights from our latest system design workshop. Scalability is all about trade-offs and understanding your constraints.',
-    image: 'https://images.unsplash.com/photo-1623715537851-8bc15aa8c145?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0ZWNobm9sb2d5JTIwd29ya3NwYWNlfGVufDF8fHx8MTc2ODAxNzk4NHww&ixlib=rb-4.1.0&q=80&w=1080',
-    likes: 445,
-    comments: 62,
-  },
-  {
-    id: 5,
-    type: 'achievement',
-    author: 'Lisa Anderson',
-    avatar: 'https://i.pravatar.cc/150?img=14',
-    role: 'Startup Founder',
-    time: '2d ago',
-    content: 'We just closed our seed round! 🎉 Thank you to all our early believers and supporters. This is just the beginning of our journey.',
-    image: 'https://images.unsplash.com/photo-1590097520505-416422f07ad1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbnRyZXByZW5ldXIlMjBzdGFydHVwJTIwb2ZmaWNlfGVufDF8fHx8MTc2ODEwODY0MXww&ixlib=rb-4.1.0&q=80&w=1080',
-    likes: 1234,
-    comments: 187,
-  },
-];
+
 
 export function HomeScreen() {
+  const navigate = useNavigate();
+  const { posts } = useAppStore();
   return (
     <div className="h-full flex flex-col md:flex-row bg-white">
       {/* Main Feed - Center */}
       <div className="flex-1 overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-gray-200 z-10 px-4 md:px-6 py-3 md:py-4">
-          <div className="max-w-2xl mx-auto text-center">
+          <div className="max-w-2xl mx-auto text-center relative flex items-center justify-center">
             <h2 className="text-2xl md:text-3xl font-black tracking-tight">
               <span className="text-blue-600">Gro</span>
-              <span className="text-purple-600">Nxt</span>
+              <span className="text-purple-600">NxtWay</span>
             </h2>
+            <button
+              onClick={() => navigate('/notifications')}
+              className="md:hidden absolute right-0 p-2 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <Bell className="w-6 h-6 text-gray-700" />
+              <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+            </button>
           </div>
         </div>
 
@@ -131,7 +80,7 @@ export function HomeScreen() {
         {/* Feed */}
         <div className="px-4 md:px-6 py-3 md:py-4">
           <div className="max-w-2xl mx-auto space-y-3 md:space-y-4">
-            {feedPosts.map((post) => (
+            {posts.map((post) => (
               <div key={post.id} className="bg-white rounded-xl md:rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow">
                 {/* Post Header */}
                 <div className="flex items-center justify-between px-4 md:px-6 py-3 md:py-4">
@@ -165,8 +114,11 @@ export function HomeScreen() {
                       className="w-full aspect-video object-cover"
                     />
                     {post.isVideo && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-16 h-16 md:w-20 md:h-20 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform cursor-pointer">
+                      <div
+                        onClick={() => navigate(`/reels/${post.id}`)}
+                        className="absolute inset-0 flex items-center justify-center cursor-pointer"
+                      >
+                        <div className="w-16 h-16 md:w-20 md:h-20 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
                           <div className="w-0 h-0 border-l-[12px] md:border-l-[16px] border-l-gray-800 border-y-[8px] md:border-y-[10px] border-y-transparent ml-1" />
                         </div>
                       </div>
